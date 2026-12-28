@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Operational profile and RBAC role assignment for an authenticated user (non-PII fields).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["ADMIN_GERAL", "COMANDANTE", "OFICIAL_SEGURANCA", "CONTROLADOR_EXTERNO", "CHEFE_EQUIPE", "BOMBEIRO", "OBSERVADOR"] },
+        "corpId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rank": { "type": "string", "maxLength": 80 },
+        "unit": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "corpId", "active", "createdAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document accessible only by the owner or system administrator.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "documentId": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "Corporation": {
+      "title": "Corporation",
+      "description": "Fire department or emergency response organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 180 },
+        "country": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 100 },
+        "unit": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 240 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "commander": { "type": "string", "maxLength": 120 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "country", "city", "ownerId", "createdAt"]
+    },
+    "Incident": {
+      "title": "Incident",
+      "description": "Independent emergency operation record with geolocation and command metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "corpId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "number": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 20 },
+        "openTime": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 240 },
+        "city": { "type": "string", "maxLength": 100 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "commander": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "severity": { "type": "string", "enum": ["BAIXA", "MEDIA", "ALTA", "CRITICA", "CATASTROFICA"] },
+        "status": { "type": "string", "enum": ["ABERTA", "EM_ANDAMENTO", "CONTROLADA", "ENCERRADA"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "corpId", "ownerId", "number", "title", "category", "severity", "status", "createdAt"]
+    },
+    "Firefighter": {
+      "title": "Firefighter",
+      "description": "Reusable personnel record with qualifications, SCBA, PASS, and radio identifiers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "corpId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 140 },
+        "functionalId": { "type": "string", "maxLength": 60 },
+        "professionalNumber": { "type": "string", "maxLength": 60 },
+        "issuingCountry": { "type": "string", "maxLength": 60 },
+        "unit": { "type": "string", "maxLength": 120 },
+        "rank": { "type": "string", "maxLength": 80 },
+        "role": { "type": "string", "maxLength": 100 },
+        "scbaId": { "type": "string", "maxLength": 80 },
+        "passId": { "type": "string", "maxLength": 80 },
+        "radioId": { "type": "string", "maxLength": 80 },
+        "fitForDuty": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "corpId", "ownerId", "fullName", "functionalId", "createdAt"]
+    },
+    "OperationalState": {
+      "title": "OperationalState",
+      "description": "Synchronized operational snapshot of teams, map markers, floors metadata, gas readings, lines, and alerts inside an incident.",
+      "type": "object",
+      "properties": {
+        "incidentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordType": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["incidentId", "ownerId", "recordType", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable operational and access audit entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "corpId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 120 },
+        "detail": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "corpId", "userId", "action", "detail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public/operational RBAC user profile (no PII)."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner/Admin-only PII document."
+    },
+    "/corporations/{corpId}": {
+      "schema": { "$ref": "#/entities/Corporation" },
+      "description": "Fire department / corporation records."
+    },
+    "/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/Incident" },
+      "description": "Independent emergency incident records."
+    },
+    "/incidents/{incidentId}/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/OperationalState" },
+      "description": "Teams assigned to an incident with members, pressures, PASS and pin coordinates."
+    },
+    "/incidents/{incidentId}/markers/{markerId}": {
+      "schema": { "$ref": "#/entities/OperationalState" },
+      "description": "Georeferenced markers, vehicles, hydrants, staging areas, and hazards."
+    },
+    "/incidents/{incidentId}/zones/{zoneId}": {
+      "schema": { "$ref": "#/entities/OperationalState" },
+      "description": "Hot, warm, cold zones and safety perimeters."
+    },
+    "/incidents/{incidentId}/floors/{floorId}": {
+      "schema": { "$ref": "#/entities/OperationalState" },
+      "description": "Multi-floor blueprint metadata, calibration scale, and floor pins."
+    },
+    "/incidents/{incidentId}/readings/{readingId}": {
+      "schema": { "$ref": "#/entities/OperationalState" },
+      "description": "Atmospheric gas monitoring readings (O2, LEL, CO, H2S, temperature)."
+    },
+    "/incidents/{incidentId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/OperationalState" },
+      "description": "PASS, critical pressure, atmospheric, and operational emergency alerts."
+    },
+    "/incidents/{incidentId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/OperationalState" },
+      "description": "Timeline events, entry/exit logs, communications, and checklist audits."
+    },
+    "/incidents/{incidentId}/guidelineRecords/{lineId}": {
+      "schema": { "$ref": "#/entities/OperationalState" },
+      "description": "Guide lines, anchor points, and pull-signal protocols."
+    },
+    "/firefighters/{firefighterId}": {
+      "schema": { "$ref": "#/entities/Firefighter" },
+      "description": "Reusable firefighter registry."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit trail entries."
+    }
+  }
+}

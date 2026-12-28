@@ -1,0 +1,6 @@
+{
+  "name": "SYGMA Fire Command & Rescue",
+  "description": "Sistema avançado de comando, controle, georreferenciamento, gestão de ocorrências, controle de entrada EPR/PASS e resgate técnico para operações de bombeiros.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,194 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  :root {
+    --font-display: 'Barlow Condensed', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --fire-bg: #120404;
+    --fire-rail: #1A0606;
+    --fire-surface: #240A0A;
+    --fire-surface-hover: #330F0F;
+    --fire-border: #551A1A;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--fire-bg);
+    background-image:
+      radial-gradient(ellipse at 12% 0%, rgba(185, 28, 28, 0.22), transparent 50%),
+      radial-gradient(ellipse at 88% 100%, rgba(234, 88, 12, 0.16), transparent 45%);
+    background-attachment: fixed;
+    color: #FEF2F2;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Global Dark Fire Crimson Surface Remapping for consistent visual identity */
+.bg-\[\#070B12\],
+.bg-\[\#05080F\],
+.bg-\[\#05070B\] {
+  background-color: #140505 !important;
+}
+
+.bg-\[\#0B1120\] {
+  background-color: #1D0707 !important;
+}
+
+.bg-\[\#0F172A\] {
+  background-color: #260A0A !important;
+}
+
+.bg-\[\#070B12\]\/75,
+.bg-\[\#0B1120\]\/90,
+.bg-\[\#0B1120\]\/80 {
+  background-color: rgba(24, 6, 6, 0.88) !important;
+}
+
+.bg-\[\#0F172A\]\/95 {
+  background-color: rgba(38, 10, 10, 0.96) !important;
+}
+
+.border-slate-800,
+.border-slate-800\/80,
+.border-slate-800\/70 {
+  border-color: rgba(127, 29, 29, 0.55) !important;
+}
+
+.border-slate-700,
+.border-slate-700\/80,
+.border-slate-600,
+.border-slate-600\/80 {
+  border-color: rgba(153, 27, 27, 0.72) !important;
+}
+
+.divide-slate-800 > :not(:first-child),
+.divide-slate-800\/80 > :not(:first-child) {
+  border-color: rgba(127, 29, 29, 0.45) !important;
+}
+
+.bg-slate-800,
+.bg-slate-800\/90,
+.bg-slate-800\/80 {
+  background-color: #3B1111 !important;
+}
+
+.hover\:bg-slate-800:hover,
+.hover\:bg-slate-800\/70:hover,
+.hover\:bg-slate-800\/40:hover {
+  background-color: #461313 !important;
+}
+
+.hover\:bg-slate-700:hover,
+.hover\:bg-slate-700\/90:hover {
+  background-color: #571818 !important;
+}
+
+/* Custom sleek ember scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #140505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #7F1D1D;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B91C1C;
+}
+
+/* Leaflet fire-themed dark tactical adjustments */
+.leaflet-container {
+  background: #1A0606;
+  font-family: var(--font-sans);
+  z-index: 1;
+}
+
+.leaflet-control-zoom a {
+  background-color: #260A0A !important;
+  color: #FEF2F2 !important;
+  border-color: #7F1D1D !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #451010 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background-color: #260A0A !important;
+  color: #FEF2F2 !important;
+  border: 1px solid #991B1B !important;
+  border-radius: 8px !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.7) !important;
+}
+
+.leaflet-popup-tip {
+  background-color: #260A0A !important;
+}
+
+.sygma-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+@keyframes pass-flash {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85);
+  }
+  50% {
+    box-shadow: 0 0 28px 8px rgba(249, 115, 22, 0.95);
+  }
+}
+
+.pass-emergency-glow {
+  animation: pass-flash 1s infinite;
+}
+
+@keyframes fire-hotspot-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 18px 2px rgba(251, 191, 36, 0.55);
+  }
+}
+
+.fire-hotspot:hover,
+.fire-hotspot:focus-visible {
+  background-color: rgba(255, 255, 255, 0.12);
+  outline: 2px solid #FBBF24;
+  outline-offset: 2px;
+  animation: fire-hotspot-pulse 1.5s infinite;
+}

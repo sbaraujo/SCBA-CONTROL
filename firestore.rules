@@ -1,0 +1,297 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'sygmasms@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function validStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'corpId', 'active', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'role', 'corpId', 'rank', 'unit', 'active', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        validStr(data.displayName, 1, 120) &&
+        data.role in ['ADMIN_GERAL', 'COMANDANTE', 'OFICIAL_SEGURANCA', 'CONTROLADOR_EXTERNO', 'CHEFE_EQUIPE', 'BOMBEIRO', 'OBSERVADOR'] &&
+        isValidId(data.corpId) &&
+        data.active is bool &&
+        (!('rank' in data) || validStr(data.rank, 0, 80)) &&
+        (!('unit' in data) || validStr(data.unit, 0, 120));
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'phone', 'documentId', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        validStr(data.email, 3, 200) &&
+        (!('phone' in data) || validStr(data.phone, 0, 40)) &&
+        (!('documentId' in data) || validStr(data.documentId, 0, 60));
+    }
+
+    function isValidCorporation(data) {
+      return data.keys().hasAll(['id', 'name', 'country', 'city', 'ownerId', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'name', 'country', 'state', 'city', 'unit', 'address', 'phone', 'commander', 'ownerId', 'logoData', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        validStr(data.name, 1, 180) &&
+        validStr(data.country, 1, 80) &&
+        validStr(data.city, 1, 100) &&
+        (!('state' in data) || validStr(data.state, 0, 80)) &&
+        (!('unit' in data) || validStr(data.unit, 0, 120)) &&
+        (!('address' in data) || validStr(data.address, 0, 240)) &&
+        (!('phone' in data) || validStr(data.phone, 0, 40)) &&
+        (!('commander' in data) || validStr(data.commander, 0, 120)) &&
+        (!('logoData' in data) || validStr(data.logoData, 0, 40000));
+    }
+
+    function isValidIncident(data) {
+      return data.keys().hasAll(['id', 'corpId', 'ownerId', 'number', 'title', 'category', 'severity', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'corpId', 'ownerId', 'number', 'title', 'category', 'date', 'openTime', 'address', 'city', 'lat', 'lng', 'commander', 'description', 'severity', 'status', 'closedAt', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.corpId) &&
+        isValidId(data.ownerId) &&
+        validStr(data.number, 1, 60) &&
+        validStr(data.title, 1, 180) &&
+        validStr(data.category, 1, 80) &&
+        data.severity in ['BAIXA', 'MEDIA', 'ALTA', 'CRITICA', 'CATASTROFICA'] &&
+        data.status in ['ABERTA', 'EM_ANDAMENTO', 'CONTROLADA', 'ENCERRADA'] &&
+        (!('date' in data) || validStr(data.date, 0, 20)) &&
+        (!('openTime' in data) || validStr(data.openTime, 0, 20)) &&
+        (!('address' in data) || validStr(data.address, 0, 240)) &&
+        (!('city' in data) || validStr(data.city, 0, 100)) &&
+        (!('commander' in data) || validStr(data.commander, 0, 120)) &&
+        (!('description' in data) || validStr(data.description, 0, 1500)) &&
+        (!('lat' in data) || (data.lat is number && data.lat >= -90 && data.lat <= 90)) &&
+        (!('lng' in data) || (data.lng is number && data.lng >= -180 && data.lng <= 180));
+    }
+
+    function isValidFirefighter(data) {
+      return data.keys().hasAll(['id', 'corpId', 'ownerId', 'fullName', 'functionalId', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'corpId', 'ownerId', 'fullName', 'photoUrl', 'functionalId', 'documentId', 'professionalNumber', 'issuingCountry', 'unit', 'rank', 'role', 'specialties', 'certifications', 'trainingValidUntil', 'fitForDuty', 'scbaId', 'scbaBrand', 'scbaModel', 'scbaSerial', 'cylinderCapacity', 'initialPressure', 'currentPressure', 'withdrawalPressure', 'regulatorStatus', 'maskTestOk', 'scbaExpiry', 'lastInspection', 'passId', 'passStatus', 'passPreTestOk', 'radioId', 'entryTimestamp', 'exitTimestamp', 'lastCommTimestamp', 'lastPressureTimestamp', 'consumptionRateBarMin', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.corpId) &&
+        isValidId(data.ownerId) &&
+        validStr(data.fullName, 1, 140) &&
+        validStr(data.functionalId, 1, 60) &&
+        (!('documentId' in data) || validStr(data.documentId, 0, 60)) &&
+        (!('professionalNumber' in data) || validStr(data.professionalNumber, 0, 60)) &&
+        (!('issuingCountry' in data) || validStr(data.issuingCountry, 0, 60)) &&
+        (!('unit' in data) || validStr(data.unit, 0, 120)) &&
+        (!('rank' in data) || validStr(data.rank, 0, 80)) &&
+        (!('role' in data) || validStr(data.role, 0, 100)) &&
+        (!('specialties' in data) || (data.specialties is list && data.specialties.size() <= 15)) &&
+        (!('certifications' in data) || validStr(data.certifications, 0, 400)) &&
+        (!('trainingValidUntil' in data) || validStr(data.trainingValidUntil, 0, 30)) &&
+        (!('scbaId' in data) || validStr(data.scbaId, 0, 80)) &&
+        (!('scbaBrand' in data) || validStr(data.scbaBrand, 0, 80)) &&
+        (!('scbaModel' in data) || validStr(data.scbaModel, 0, 80)) &&
+        (!('scbaSerial' in data) || validStr(data.scbaSerial, 0, 80)) &&
+        (!('passId' in data) || validStr(data.passId, 0, 80)) &&
+        (!('radioId' in data) || validStr(data.radioId, 0, 80)) &&
+        (!('fitForDuty' in data) || data.fitForDuty is bool) &&
+        (!('maskTestOk' in data) || data.maskTestOk is bool) &&
+        (!('passPreTestOk' in data) || data.passPreTestOk is bool);
+    }
+
+    function isValidSubRecord(data) {
+      return data.keys().hasAll(['incidentId', 'ownerId', 'updatedAt']) &&
+        isValidId(data.incidentId) &&
+        isValidId(data.ownerId) &&
+        data.size() <= 35;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'corpId', 'userId', 'action', 'detail', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'corpId', 'userId', 'userName', 'incidentId', 'action', 'detail', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.corpId) &&
+        isValidId(data.userId) &&
+        validStr(data.action, 1, 120) &&
+        validStr(data.detail, 1, 600);
+    }
+
+    function canAccessIncident(incidentId) {
+      return isAdmin() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/incidents/$(incidentId)) &&
+        get(/databases/$(database)/documents/incidents/$(incidentId)).data.ownerId == request.auth.uid
+      );
+    }
+
+    // Health check document for connection validation
+    match /test/{docId} {
+      allow get: if isSignedIn();
+    }
+
+    // Admin registry (managed strictly by console or bootstrapped admin)
+    match /admins/{adminId} {
+      allow get: if isAdmin() || isOwner(adminId);
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // Operational user profiles (no PII)
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (isAdmin() || incoming().role in ['COMANDANTE', 'OBSERVADOR', 'BOMBEIRO']);
+      allow update: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'rank', 'unit', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+
+      // Isolated PII document
+      match /private/{infoId} {
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if false;
+        allow create, update: if isSignedIn() && isValidId(userId) && isValidId(infoId) &&
+          isValidUserPrivate(incoming()) &&
+          incoming().uid == userId &&
+          incoming().updatedAt == request.time &&
+          (isOwner(userId) || isAdmin());
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(infoId);
+      }
+    }
+
+    // Corporations
+    match /corporations/{corpId} {
+      allow get: if isSignedIn() && isValidId(corpId) && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(corpId) && isValidCorporation(incoming()) &&
+        incoming().id == corpId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() && isValidId(corpId) && isValidCorporation(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || (
+          existing().ownerId == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'country', 'state', 'city', 'unit', 'address', 'phone', 'commander', 'logoData', 'updatedAt'])
+        ));
+      allow delete: if isAdmin() && isValidId(corpId);
+    }
+
+    // Reusable firefighters registry
+    match /firefighters/{firefighterId} {
+      allow get: if isSignedIn() && isValidId(firefighterId) && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(firefighterId) && isValidFirefighter(incoming()) &&
+        incoming().id == firefighterId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() && isValidId(firefighterId) && isValidFirefighter(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().corpId == existing().corpId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || existing().ownerId == request.auth.uid);
+      allow delete: if isSignedIn() && isValidId(firefighterId) && (isAdmin() || existing().ownerId == request.auth.uid);
+    }
+
+    // Incidents (independent database root per operation)
+    match /incidents/{incidentId} {
+      allow get: if isSignedIn() && isValidId(incidentId) && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(incidentId) && isValidIncident(incoming()) &&
+        incoming().id == incidentId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() && isValidId(incidentId) && isValidIncident(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().corpId == existing().corpId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid &&
+            existing().status != 'ENCERRADA' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['number', 'title', 'category', 'date', 'openTime', 'address', 'city', 'lat', 'lng', 'commander', 'description', 'severity', 'status', 'closedAt', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(incidentId);
+
+      // Incident subcollections guarded by Master Gate
+      match /{subCol}/{docId} {
+        allow get: if isSignedIn() && isValidId(incidentId) && isValidId(docId) &&
+          subCol in ['teams', 'markers', 'zones', 'floors', 'readings', 'alerts', 'events', 'guidelineRecords'] &&
+          canAccessIncident(incidentId);
+        allow list: if isSignedIn() &&
+          subCol in ['teams', 'markers', 'zones', 'floors', 'readings', 'alerts', 'events', 'guidelineRecords'] &&
+          (isAdmin() || resource.data.ownerId == request.auth.uid);
+        allow create: if isSignedIn() && isValidId(incidentId) && isValidId(docId) &&
+          subCol in ['teams', 'markers', 'zones', 'floors', 'readings', 'alerts', 'events', 'guidelineRecords'] &&
+          isValidSubRecord(incoming()) &&
+          incoming().incidentId == incidentId &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          canAccessIncident(incidentId);
+        allow update: if isSignedIn() && isValidId(incidentId) && isValidId(docId) &&
+          subCol in ['teams', 'markers', 'zones', 'floors', 'readings', 'alerts', 'events', 'guidelineRecords'] &&
+          isValidSubRecord(incoming()) &&
+          incoming().incidentId == existing().incidentId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || existing().ownerId == request.auth.uid);
+        allow delete: if isSignedIn() && isValidId(incidentId) && isValidId(docId) &&
+          subCol in ['teams', 'markers', 'zones', 'floors', 'readings', 'alerts', 'events', 'guidelineRecords'] &&
+          (isAdmin() || existing().ownerId == request.auth.uid);
+      }
+    }
+
+    // Immutable audit trail
+    match /auditLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(logId) && isValidAuditLog(incoming()) &&
+        incoming().id == logId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
